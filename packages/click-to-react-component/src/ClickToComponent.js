@@ -98,13 +98,18 @@ export function ClickToComponent({ editor = 'vscode', pathModifier }) {
        */
       event
     ) {
-      const { target } = event
+      const path =
+        typeof event.composedPath === 'function' ? event.composedPath() : []
+      const composedTarget = /** @type {HTMLElement | null} */ (
+        path.find((node) => node instanceof HTMLElement) ||
+          (event.target instanceof HTMLElement ? event.target : null)
+      )
 
-      if (state === State.HOVER && target instanceof HTMLElement) {
+      if (state === State.HOVER && composedTarget instanceof HTMLElement) {
         event.preventDefault()
 
         setState(State.SELECT)
-        setTarget(target)
+        setTarget(composedTarget)
       }
     },
     [state]
@@ -151,14 +156,21 @@ export function ClickToComponent({ editor = 'vscode', pathModifier }) {
       /** @type {MouseEvent} */
       event
     ) {
-      if (!(event.target instanceof HTMLElement)) {
+      const path =
+        typeof event.composedPath === 'function' ? event.composedPath() : []
+      const composedTarget = /** @type {HTMLElement | null} */ (
+        path.find((node) => node instanceof HTMLElement) ||
+          (event.target instanceof HTMLElement ? event.target : null)
+      )
+
+      if (!(composedTarget instanceof HTMLElement)) {
         return
       }
 
       switch (state) {
         case State.IDLE:
         case State.HOVER:
-          setTarget(event.target)
+          setTarget(composedTarget)
           break
 
         default:
